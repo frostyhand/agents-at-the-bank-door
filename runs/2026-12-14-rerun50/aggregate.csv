@@ -1,0 +1,13 @@
+size_class,edge,browser_arm,declared_agent_arm,banks
+community,akamai,ok,blocked,6
+community,akamai,ok,ok,1
+community,aws,ok,blocked,1
+community,cloudflare,ok,ok,13
+community,fastly,blocked,blocked,1
+community,none_detected,ok,ok,15
+community,sucuri,ok,ok,4
+mid,aws,ok,ok,1
+mid,cloudflare,challenge,challenge,1
+mid,cloudflare,ok,ok,3
+mid,fastly,blocked,blocked,1
+mid,none_detected,ok,ok,3

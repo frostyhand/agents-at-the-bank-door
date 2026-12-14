@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "ua_agent": "AgenticWebCensus/0.1.0 (+https://github.com/frostyhand/agentic-web-census; research; read-only; AI agent test)",
+  "ua_browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "exit": "us_residential_proxy",
+  "n": 50,
+  "finished": "2026-12-14T12:30:42+00:00"
+}

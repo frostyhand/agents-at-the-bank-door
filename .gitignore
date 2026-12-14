@@ -1,0 +1,7 @@
+.venv/
+runs/*/snap/
+runs/*/results.jsonl
+runs/*/rows.csv
+data/institutions-raw.json
+runs/*/platforms-local.md
+data/panel.csv
