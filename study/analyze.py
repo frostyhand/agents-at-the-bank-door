@@ -7,7 +7,10 @@ import collections, csv, json, re, sys
 from pathlib import Path
 
 run = Path(sys.argv[1])
-R = [json.loads(l) for l in open(run / "results.jsonl")]
+src = run / "results-corrected.jsonl"  # written by reclassify.py
+if not src.exists():
+    src = run / "results.jsonl"
+R = [json.loads(l) for l in open(src)]
 # keep the last record per cert (resume safety)
 R = list({r["cert"]: r for r in R}.values())
 

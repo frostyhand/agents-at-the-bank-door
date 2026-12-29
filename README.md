@@ -8,15 +8,26 @@ Each bank's homepage is requested twice from the same US IP a few seconds apart:
 
 Panel: 2,581 FDIC-supervised banks with a website in FDIC BankFind.
 
-- Of the 2,191 banks whose homepage the browser request reached, **263 (12.0%) blocked the request that declared itself an agent**, on the same IP: 13.5% of banks under $1B in assets (238 of 1,757), 6.2% of $1B to $10B (25 of 401), none of 33 above $10B.
+- Of the 2,184 banks whose homepage the browser request reached, **264 (12.1%) blocked the request that declared itself an agent**, on the same IP: 13.7% of banks under $1B in assets (239 of 1,750), 6.2% of $1B to $10B (25 of 401), none of 33 above $10B.
 - The block is on any non-browser identity: on 12 checked banks a research identity without "AI", and curl, were blocked too; the browser identity always got in.
-- 210 of the 263 sit behind Akamai or Cloudflare, both of which say they can verify signed agents (IETF Web Bot Auth).
-- 153 of the 263 (58%) run one community-bank website vendor's platform; 153 of that platform's 154 banks block the declared agent.
-- 255 more banks challenge both requests (non-browser clients); a real browser passed on all 3 hand-checked.
+- 211 of the 264 sit behind Akamai or Cloudflare, both of which say they can verify signed agents (IETF Web Bot Auth).
+- 153 of the 264 (58%) run one community-bank website vendor's platform; 153 of that platform's 154 banks block the declared agent.
+- 262 more banks challenge or block both requests (non-browser clients); a real browser passed on all 3 hand-checked.
 - 19 of 1,865 robots.txt files name any user-directed AI agent.
 - A same-day rerun of 50 random banks agreed in 50 of 50.
 
 Files: [runs/2026-12-14/summary.md](runs/2026-12-14/summary.md), [checks.md](runs/2026-12-14/checks.md), [aggregate.csv](runs/2026-12-14/aggregate.csv) (size class x edge x outcome). Pilot and rerun in `runs/`.
+
+## Correction, 29 December 2026
+
+The first version of these results said 263 of 2,191 banks (12.0%). The corrected figure is 264 of 2,184 (12.1%). My script misread the saved pages of 25 banks:
+
+- 15 banks showed both requests a waiting or script check page with a success status. They were counted as letting both in and now count as challenging both.
+- 8 banks served both requests their normal homepage with a bot vendor's script on it. They were counted as challenging both and now count as letting both in.
+- 1 bank gave the browser its homepage and the declared agent a bare error page with a success status. It now counts as blocking the agent.
+- 1 bank showed the declared agent a waiting page, and the browser request had failed. This does not affect the headline.
+
+The corrected counts come from the saved pages. I also requested the bank with the error page three more times on 29 December, and the browser got in and the agent got the error each time. The classifier in `study/run.py` is fixed, `study/reclassify.py` reapplies it to the saved pages, and the summary and aggregate files are regenerated. The pilot and the rerun did not change.
 
 ## What is not published
 
@@ -29,6 +40,8 @@ python3 -m venv .venv && .venv/bin/pip install httpx protego socksio
 python3 study/build_panel.py
 .venv/bin/python study/run.py --out runs/<date> [--proxy] [--limit N]
 .venv/bin/python study/analyze.py runs/<date>
+# only for a run made before the 29 December 2026 fix, then analyze again:
+.venv/bin/python study/reclassify.py runs/<date>
 ```
 
 ## Limits

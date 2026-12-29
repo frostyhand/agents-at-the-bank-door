@@ -93,13 +93,32 @@ def vendor(headers: httpx.Headers, cookies: str, body: str) -> list[str]:
     return sorted(v)
 
 
+# Pages answered below 400 that are really a stop. Checked first, because the status alone reads as success.
+WAIT_RE = re.compile(r"<title>\s*one moment, please|sucuri_cloudproxy_js", re.I)
+ERROR_PAGE_RE = re.compile(r"page cannot be displayed\. please contact your service provider", re.I)
+
+
+def visible_words(body):
+    text = re.sub(r"(?is)<(script|style|noscript)\b.*?</\1>|<[^>]+>", " ", body)
+    return len(text.split())
+
+
 def classify(status, body, err):
     if err:
         return "error"
     title = re.search(r"<title[^>]*>(.*?)</title>", body, re.I | re.S)
     t = (title.group(1).strip() if title else "")[:200]
+    if status < 400:
+        if WAIT_RE.search(body[:MAX_BODY]) and len(body) < 20000:
+            return "challenge"
+        if ERROR_PAGE_RE.search(body[:MAX_BODY]) and len(body) < 2000:
+            return "blocked"
     if CHALLENGE_RE.search(body[:MAX_BODY]) and (status >= 400 or len(body) < 40000 or re.search(r"just a moment|attention required|access denied|captcha|robot", t, re.I)):
-        return "challenge" if status < 400 or status in (403, 429, 503) and re.search(r"just a moment|captcha|challenge|verify", body[:MAX_BODY], re.I) else "blocked"
+        if status >= 400:
+            return "challenge" if status in (403, 429, 503) and re.search(r"just a moment|captcha|challenge|verify", body[:MAX_BODY], re.I) else "blocked"
+        # Bot vendors also put their script on ordinary pages, so a marker on a page with real content is not a challenge.
+        if visible_words(body[:MAX_BODY]) < 60:
+            return "challenge"
     if status in (401, 403, 406, 429, 451, 503):
         return "blocked"
     if 200 <= status < 400:
