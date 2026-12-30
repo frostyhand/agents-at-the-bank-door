@@ -1,0 +1,26 @@
+{
+ "all": {
+  "n": 74,
+  "browser_ok": 59,
+  "agent_stopped": 2,
+  "pct": 3.4,
+  "wilson95": [
+   0.9,
+   11.5
+  ],
+  "both_ok": 57,
+  "both_stopped": 13,
+  "both_stopped_wilson95": [
+   10.6,
+   27.8
+  ],
+  "browser_stopped_agent_ok": 2,
+  "error": 0
+ },
+ "robots": {
+  "present": 66,
+  "names_user_agent": 2,
+  "names_crawler": 8,
+  "llms_txt": 15
+ }
+}

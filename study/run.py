@@ -27,6 +27,7 @@ BROWSER_HEADERS = {
     "sec-fetch-dest": "document", "sec-fetch-mode": "navigate", "sec-fetch-site": "none", "sec-fetch-user": "?1",
 }
 AGENT_HEADERS = {"accept": "text/html,*/*;q=0.8", "accept-language": "en-US,en;q=0.9"}
+LANG = {"us": "en-US,en;q=0.9", "gb": "en-GB,en;q=0.9", "au": "en-AU,en;q=0.9"}
 MAX_BODY = 64 * 1024
 TIMEOUT = 20.0
 ENV = Path(os.environ.get("BANKDOOR_PROXY_ENV", ".env"))  # file with SERPINTEL_PROXY_* settings
@@ -49,7 +50,7 @@ CHALLENGE_RE = re.compile(
     re.I | re.S)
 
 
-def load_proxy():
+def load_proxy(country="us"):
     env = {}
     for line in ENV.read_text().splitlines():
         m = re.match(r'^\s*(SERPINTEL_PROXY_[A-Z_]+)\s*=\s*"?([^"]*)"?\s*$', line)
@@ -61,7 +62,7 @@ def load_proxy():
         # Same str.format call as SERP's serpintel/proxy/pool.py _render(); sticky session per bank.
         return tpl.format(host=env["SERPINTEL_PROXY_HOST"], port=env["SERPINTEL_PROXY_PORT"],
                           user=env.get("SERPINTEL_PROXY_USER", ""), password=env.get("SERPINTEL_PROXY_PASS", env.get("SERPINTEL_PROXY_PASSWORD", "")),
-                          country="us", session=session)
+                          country=country, session=session)
     return make
 
 
@@ -203,7 +204,9 @@ async def safe_bank(bank, make_proxy, out_dir, sem):
 
 
 async def main(a):
-    banks = list(csv.DictReader(open("data/panel.csv")))
+    banks = list(csv.DictReader(open(a.panel)))
+    lang = LANG.get(a.country, LANG["us"])
+    BROWSER_HEADERS["accept-language"] = AGENT_HEADERS["accept-language"] = lang
     if a.certs:
         want = set(a.certs.split(","))
         banks = [b for b in banks if b["cert"] in want]
@@ -213,18 +216,24 @@ async def main(a):
         for b in banks:
             by.setdefault(b["size"], []).append(b)
         # stratified pilot: all sizes represented
-        quota = {"large": max(3, a.limit // 5), "mid": max(5, a.limit // 3)}
-        quota["community"] = a.limit - quota["large"] - quota["mid"]
+        if set(by) == {"community", "mid", "large"}:
+            quota = {"large": max(3, a.limit // 5), "mid": max(5, a.limit // 3)}
+            quota["community"] = a.limit - quota["large"] - quota["mid"]
+        else:  # any other strata: equal shares, remainder to the largest stratum
+            quota = {s: min(len(v), a.limit // len(by)) for s, v in by.items()}
+            big = max(by, key=lambda s: len(by[s]))
+            quota[big] = min(len(by[big]), quota[big] + a.limit - sum(quota.values()))
         banks = [x for s, q in quota.items() for x in rnd.sample(by[s], q)]
     out = Path(a.out)
     (out / "snap").mkdir(parents=True, exist_ok=True)
-    make_proxy = load_proxy() if a.proxy else None
+    make_proxy = load_proxy(a.country) if a.proxy else None
     if make_proxy:
         async with httpx.AsyncClient(proxy=make_proxy(secrets.token_hex(6)), timeout=30) as c:
-            g = (await c.get("http://ip-api.com/json/?fields=countryCode")).json()
-        if g.get("countryCode") != "US":
-            sys.exit("exit is not in the US; stopping")
-        print("exit: US")
+            g = (await c.get("https://ipinfo.io/json")).json()
+        want = {"gb": "GB"}.get(a.country, a.country.upper())
+        if g.get("country") != want:
+            sys.exit(f"exit is not in {want}; stopping")
+        print(f"exit: {want}")
     sem = asyncio.Semaphore(a.concurrency)
     res_p = out / "results.jsonl"
     done = set()
@@ -241,7 +250,7 @@ async def main(a):
             if i % 100 == 0:
                 print(f"{i + len(done)} done", flush=True)
     recs = [json.loads(l) for l in open(res_p)]
-    meta = {"version": VERSION, "ua_agent": UA_AGENT, "ua_browser": UA_BROWSER, "exit": "us_residential_proxy" if a.proxy else "direct",
+    meta = {"version": VERSION, "ua_agent": UA_AGENT, "ua_browser": UA_BROWSER, "exit": f"{a.country}_residential_proxy" if a.proxy else "direct", "panel": a.panel,
             "n": len(recs), "finished": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     (out / "meta.json").write_text(json.dumps(meta, indent=2))
     print(f"done: {len(recs)} banks -> {out}")
@@ -255,4 +264,6 @@ if __name__ == "__main__":
     p.add_argument("--certs", default="")
     p.add_argument("--proxy", action="store_true")
     p.add_argument("--concurrency", type=int, default=8)
+    p.add_argument("--panel", default="data/panel.csv")
+    p.add_argument("--country", default="us", help="proxy exit country code: us, gb or au")
     asyncio.run(main(p.parse_args()))

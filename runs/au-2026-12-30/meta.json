@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "ua_agent": "AgenticWebCensus/0.1.0 (+https://github.com/frostyhand/agentic-web-census; research; read-only; AI agent test)",
+  "ua_browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "exit": "au_residential_proxy",
+  "panel": "data/au/panel_au.csv",
+  "n": 74,
+  "finished": "2026-12-30T04:16:35+00:00"
+}

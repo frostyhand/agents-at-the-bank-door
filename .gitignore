@@ -6,3 +6,6 @@ runs/*/rows.csv
 data/institutions-raw.json
 runs/*/platforms-local.md
 data/panel.csv
+.env*
+data/au/
+runs/*/results-corrected.jsonl

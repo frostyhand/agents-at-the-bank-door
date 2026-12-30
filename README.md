@@ -1,6 +1,6 @@
 # Agents at the Bank Door
 
-How the public websites of FDIC-supervised US banks treat AI agents that say what they are.
+How the public websites of banks treat AI agents that say what they are. The main study covers FDIC-supervised US banks, and a smaller one covers Australia.
 
 Each bank's homepage is requested twice from the same US IP a few seconds apart: once with an ordinary browser identity, once with a user agent that openly declares an automated AI agent. Read-only, public pages only (homepage, robots.txt, llms.txt). No login pages, forms or account pages. Design: [PROTOCOL.md](PROTOCOL.md).
 
@@ -29,9 +29,20 @@ The first version of these results said 263 of 2,191 banks (12.0%). The correcte
 
 The corrected counts come from the saved pages. I also requested the bank with the error page three more times on 29 December, and the browser got in and the agent got the error each time. The classifier in `study/run.py` is fixed, `study/reclassify.py` reapplies it to the saved pages, and the summary and aggregate files are regenerated. The pilot and the rerun did not change.
 
+## Australia, 30 December 2026
+
+The same test from an Australian connection on all 74 locally incorporated deposit takers on APRA's register.
+
+- Of the 58 institutions whose homepage the browser request reached, **1 (1.7%, 95% interval 0.3% to 9.1%) stopped the declared agent**. A full repeat the same day gave 2 of 59.
+- 13 of 74 stopped both requests. All 13 opened normally in a real browser.
+- 2 stopped the browser request but let the declared agent in.
+- 2 of 68 robots.txt files name an agent that acts for a user.
+
+Files: [results.md](runs/au-2026-12-30/results.md), [checks.md](runs/au-2026-12-30/checks.md), [counts.json](runs/au-2026-12-30/counts.json), [PROTOCOL-AU.md](PROTOCOL-AU.md).
+
 ## What is not published
 
-Banks and the website vendor are not named. Per-bank rows, hostnames, FDIC cert numbers and page snapshots stay with the author. The panel is public FDIC data and can be rebuilt with `study/build_panel.py`.
+Banks and the website vendor are not named. Per-bank rows, hostnames, FDIC cert numbers and page snapshots stay with the author, and so does the Australian website list. The panel is public FDIC data and can be rebuilt with `study/build_panel.py`.
 
 ## Run it
 
